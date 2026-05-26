@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>演员详情 — 影库</title>
+<script>
+(function(){
+  var t=localStorage.getItem('yingku-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<style>
+/* === Tokens === */
+:root {
+  --bg: #ffffff; --surface: #f5f5f7; --surface-warm: #fbfbfd;
+  --fg: #1d1d1f; --fg-2: #424245; --muted: #6e6e73; --meta: #86868b;
+  --border: #d2d2d7; --border-soft: #e8e8ed;
+  --accent: #0071e3; --accent-on: #ffffff; --accent-hover: #0077ed; --accent-active: #0066cc;
+  --success: #16a34a; --warn: #eab308; --danger: #dc2626;
+  --font-display: "SF Pro Display","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-body: "SF Pro Text","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text-xs:12px; --text-sm:14px; --text-base:17px; --text-lg:21px;
+  --text-xl:28px; --text-2xl:40px; --text-3xl:56px;
+  --leading-body:1.47; --leading-tight:1.05; --tracking-display:-0.015em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:18px; --radius-pill:980px;
+  --elev-flat:none; --elev-ring:0 0 0 1px var(--border);
+  --elev-raised:0 12px 32px rgba(0,0,0,0.08);
+  --focus-ring:0 0 0 4px color-mix(in oklab,var(--accent),transparent 65%);
+  --motion-fast:150ms; --motion-base:220ms;
+  --ease-standard:cubic-bezier(0.28,0,0.22,1);
+  --container-max:1200px;
+}
+[data-theme="dark"] {
+  --bg:#030303; --surface:#080808; --surface-warm:#0a0a0a;
+  --fg:#f5f5f7; --fg-2:#a1a1a6; --muted:#86868b; --meta:#6e6e73;
+  --border:#2a2a2d; --border-soft:#1f1f21;
+  --elev-raised:0 12px 32px rgba(0,0,0,0.45);
+}
+
+/* === Reset === */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adapt:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-body);font-weight:400;letter-spacing:-0.022em;-webkit-font-smoothing:antialiased;transition:background var(--motion-base) var(--ease-standard),color var(--motion-base) var(--ease-standard)}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+p{text-wrap:pretty;margin:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* === Nav === */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in oklab,var(--bg),transparent 18%);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border-soft)}
+.nav-inner{max-width:var(--container-max);margin-inline:auto;padding-inline:var(--space-6);height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
+.nav-brand{font-family:var(--font-display);font-size:var(--text-base);font-weight:500;letter-spacing:-0.011em;flex-shrink:0}
+.nav-brand-sub{font-weight:400;color:var(--muted);font-size:var(--text-sm);margin-left:2px}
+.nav-links{display:flex;gap:var(--space-6);list-style:none;padding:0;margin:0}
+.nav-links a{font-size:var(--text-sm);font-weight:400;color:var(--fg);opacity:0.8;letter-spacing:-0.016em;transition:opacity var(--motion-fast) var(--ease-standard)}
+.nav-links a:hover,.nav-links a.active{opacity:1}
+.nav-links a.active{font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:var(--space-1)}
+.nav-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--fg);opacity:0.75;transition:all var(--motion-fast) var(--ease-standard)}
+.nav-btn:hover{background:var(--surface);opacity:1}
+.nav-btn svg{width:18px;height:18px}
+.nav-hamburger{display:none}
+.mobile-menu{display:none;position:fixed;inset:0;top:44px;z-index:29;background:var(--bg);padding:var(--space-6);flex-direction:column;gap:var(--space-1)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:var(--space-3) var(--space-4);font-size:var(--text-base);font-weight:400;color:var(--fg);border-radius:var(--radius-md);transition:background var(--motion-fast) var(--ease-standard);letter-spacing:-0.016em}
+.mobile-menu a:hover,.mobile-menu a.active{background:var(--surface)}
+.mobile-menu a.active{font-weight:500}
+
+/* === Section === */
+section{padding-block:80px}
+.section-alt{background:var(--surface)}
+.container{max-width:var(--container-max);margin-inline:auto;padding-inline:var(--space-6)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--space-8)}
+.section-head h2{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:600;line-height:1.1;letter-spacing:var(--tracking-display)}
+
+/* === Cast hero === */
+.cast-hero{padding-block:var(--space-12)}
+.cast-hero .container{display:grid;grid-template-columns:200px 1fr;gap:var(--space-8);align-items:start}
+.cast-avatar-lg{width:180px;height:180px;border-radius:50%;overflow:hidden;background:var(--surface);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center}
+.cast-avatar-lg-inner{width:100%;height:100%}
+.cast-info{display:flex;flex-direction:column;gap:var(--space-4)}
+.cast-name{font-family:var(--font-display);font-size:clamp(28px,4vw,var(--text-3xl));font-weight:600;letter-spacing:var(--tracking-display);line-height:var(--leading-tight)}
+.cast-en-name{font-size:var(--text-lg);color:var(--muted);font-weight:400}
+.cast-meta{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;font-size:var(--text-sm);color:var(--fg-2)}
+.cast-meta-dot{width:3px;height:3px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.cast-bio{font-size:var(--text-base);line-height:1.6;color:var(--fg-2);max-width:600px}
+.cast-stats{display:flex;gap:var(--space-8);margin-top:var(--space-2)}
+.cast-stat{text-align:center}
+.cast-stat-val{font-family:var(--font-mono,monospace);font-size:var(--text-xl);font-weight:600;color:var(--accent)}
+.cast-stat-label{font-size:var(--text-xs);color:var(--muted);margin-top:4px}
+
+/* === Poster grid === */
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--space-6)}
+.poster-card{cursor:pointer;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);border:1px solid var(--border-soft);transition:all var(--motion-base) var(--ease-standard)}
+.poster-card:hover{transform:translateY(-4px);box-shadow:var(--elev-raised);border-color:var(--border)}
+.poster-img{aspect-ratio:2/3;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.poster-art{width:100%;height:100%;transition:transform var(--motion-base) var(--ease-standard)}
+.poster-card:hover .poster-art{transform:scale(1.04)}
+.poster-rating{position:absolute;top:var(--space-2);left:var(--space-2);display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:20px;background:rgba(0,0,0,0.6);color:var(--warn);font-size:11px;font-weight:600}
+.poster-rating svg{width:10px;height:10px}
+.poster-info{padding:var(--space-3) var(--space-4)}
+.poster-title{font-size:var(--text-sm);font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-sub{font-size:var(--text-xs);color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:5px}
+.poster-sub-dot{width:3px;height:3px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.poster-role{font-size:var(--text-xs);color:var(--accent);margin-top:2px}
+
+/* === Awards === */
+.awards-list{display:flex;flex-direction:column;gap:0}
+.award-item{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--border-soft)}
+.award-item:last-child{border-bottom:none}
+.award-year{font-family:var(--font-mono,monospace);font-size:var(--text-sm);color:var(--muted);min-width:48px}
+.award-title{font-size:var(--text-sm);font-weight:500;letter-spacing:-0.01em}
+.award-detail{font-size:var(--text-xs);color:var(--muted)}
+
+/* === Back arrow === */
+.back-link{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--accent);margin-bottom:var(--space-6);transition:opacity var(--motion-fast) var(--ease-standard)}
+.back-link:hover{opacity:0.7}
+.back-link svg{width:16px;height:16px}
+
+/* === Related people === */
+.people-row{display:flex;gap:var(--space-5);overflow-x:auto;overflow-y:visible;padding-bottom:var(--space-2);scroll-snap-type:x mandatory}
+.people-row::-webkit-scrollbar{height:0}
+.people-card{flex-shrink:0;width:100px;scroll-snap-align:start;cursor:pointer;text-align:center}
+.people-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto var(--space-2);overflow:hidden;background:var(--surface);border:1px solid var(--border-soft);transition:all var(--motion-base) var(--ease-standard)}
+.people-card:hover .people-avatar{transform:scale(1.06);border-color:var(--border)}
+.people-avatar-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.people-name{font-size:var(--text-sm);font-weight:500;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.people-relation{font-size:var(--text-xs);color:var(--muted);margin-top:2px}
+
+/* === Animations === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{animation:fadeUp 600ms var(--ease-standard) both}
+
+/* === Responsive === */
+@media(max-width:1024px){
+  section{padding-block:60px}
+  .poster-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-4)}
+}
+@media(max-width:834px){
+  .cast-hero .container{grid-template-columns:1fr;gap:var(--space-6)}
+  .cast-avatar-lg{width:140px;height:140px}
+  .poster-grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:var(--space-4)}
+}
+@media(max-width:640px){
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .container{padding-inline:var(--space-4)}
+  .nav-inner{padding-inline:var(--space-4)}
+  section{padding-block:40px}
+  .cast-hero{padding-block:var(--space-6)}
+  .cast-stats{gap:var(--space-6)}
+  .poster-grid{grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+}
+@media(max-width:390px){
+  .poster-grid{grid-template-columns:repeat(2,1fr);gap:var(--space-2)}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">影库<span class="nav-brand-sub">YingKu</span></span>
+    <nav aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="home.html">首页</a></li>
+        <li><a href="library.html">媒体库</a></li>
+        <li><a href="search.html">搜索</a></li>
+        <li><a href="favorites.html">收藏</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="toggleTheme()" title="切换亮暗主题" aria-label="切换亮暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+      <button class="nav-btn nav-hamburger" onclick="toggleMobileMenu()" title="菜单" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+      <a class="nav-btn" href="profile.html" title="个人中心" aria-label="个人中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="home.html">首页</a>
+  <a href="library.html">媒体库</a>
+  <a href="search.html">搜索</a>
+  <a href="favorites.html">收藏</a>
+  <a href="profile.html">个人中心</a>
+</div>
+
+<main>
+
+<!-- CAST HERO -->
+<section class="cast-hero reveal" data-od-id="cast-hero">
+  <div class="container">
+    <div><a href="detail.html" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      返回详情
+    </a></div>
+    <div></div>
+    <div class="cast-avatar-lg"><div class="cast-avatar-lg-inner" id="castAvatar"></div></div>
+    <div class="cast-info">
+      <div>
+        <div class="cast-name" id="castName">提莫西·查拉梅</div>
+        <div class="cast-en-name" id="castEnName">Timothee Chalamet</div>
+      </div>
+      <div class="cast-meta">
+        <span>美国</span>
+        <span class="cast-meta-dot"></span>
+        <span>1995.12.27</span>
+        <span class="cast-meta-dot"></span>
+        <span>演员 · 制片人</span>
+      </div>
+      <p class="cast-bio">提莫西·查拉梅，美国演员。凭借《请以你的名字呼唤我》获得奥斯卡最佳男主角提名，成为近80年来最年轻的提名人。出演了《沙丘》系列、《小妇人》、《伯德小姐》等众多获奖影片。</p>
+      <div class="cast-stats">
+        <div class="cast-stat">
+          <div class="cast-stat-val">28</div>
+          <div class="cast-stat-label">参演作品</div>
+        </div>
+        <div class="cast-stat">
+          <div class="cast-stat-val">12</div>
+          <div class="cast-stat-label">获奖</div>
+        </div>
+        <div class="cast-stat">
+          <div class="cast-stat-val">36</div>
+          <div class="cast-stat-label">提名</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILMOGRAPHY -->
+<section class="section-alt reveal" data-od-id="cast-filmography" style="animation-delay:100ms">
+  <div class="container">
+    <div class="section-head">
+      <h2>参演作品</h2>
+    </div>
+    <div class="poster-grid" id="filmographyGrid"></div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section class="reveal" data-od-id="cast-awards" style="animation-delay:180ms">
+  <div class="container">
+    <div class="section-head">
+      <h2>获奖与提名</h2>
+    </div>
+    <div class="awards-list" id="awardsList"></div>
+  </div>
+</section>
+
+<!-- RELATED -->
+<section class="section-alt reveal" data-od-id="cast-related" style="animation-delay:240ms">
+  <div class="container">
+    <div class="section-head">
+      <h2>相关人物</h2>
+    </div>
+    <div class="people-row" id="peopleRow"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+var palette=[
+  '#1e3a6b','#5c2d6e','#1a4a5c','#6b3a2a','#2a5a3a',
+  '#7a1a2a','#2a4a6b','#5a3a6b'
+];
+
+var filmography=[
+  {title:'沙丘：第二部分',year:'2024',role:'保罗·厄崔迪',rating:'8.7',color:palette[0]},
+  {title:'旺卡',year:'2023',role:'威利·旺卡',rating:'7.2',color:palette[1]},
+  {title:'沙丘',year:'2021',role:'保罗·厄崔迪',rating:'8.1',color:palette[2]},
+  {title:'不要抬头',year:'2021',role:'尤尔',rating:'7.1',color:palette[3]},
+  {title:'小妇人',year:'2019',role:'劳里',rating:'8.0',color:palette[4]},
+  {title:'请以你的名字呼唤我',year:'2017',role:'埃利奥',rating:'8.4',color:palette[5]},
+  {title:'伯德小姐',year:'2017',role:'凯尔',rating:'7.9',color:palette[6]},
+  {title:'星际穿越',year:'2014',role:'年轻汤姆',rating:'9.4',color:palette[7]},
+];
+
+var awards=[
+  {year:'2024',title:'评论家选择奖',detail:'最佳群戏 — 沙丘：第二部分（提名）'},
+  {year:'2022',title:'奥斯卡金像奖',detail:'最佳影片 — 沙丘（提名，执行制片人）'},
+  {year:'2018',title:'奥斯卡金像奖',detail:'最佳男主角 — 请以你的名字呼唤我（提名）'},
+  {year:'2018',title:'金球奖',detail:'最佳男主角 — 请以你的名字呼唤我（提名）'},
+  {year:'2018',title:'英国电影学院奖',detail:'最佳男主角 — 请以你的名字呼唤我（提名）'},
+  {year:'2018',title:'美国演员工会奖',detail:'最佳男主角 — 请以你的名字呼唤我（提名）'},
+];
+
+var relatedPeople=[
+  {name:'赞达亚',relation:'合作演员',color:palette[1]},
+  {name:'丹尼斯·维伦纽瓦',relation:'导演',color:palette[2]},
+  {name:'丽贝卡·弗格森',relation:'合作演员',color:palette[3]},
+  {name:'奥斯汀·巴特勒',relation:'合作演员',color:palette[4]},
+  {name:'弗洛伦斯·皮尤',relation:'合作演员',color:palette[5]},
+  {name:'乔什·布洛林',relation:'合作演员',color:palette[6]},
+];
+
+/* SVG helpers */
+function avatarSVG(color,letter){
+  return '<svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">'
+    +'<defs><linearGradient id="av" x1="0%" y1="0%" x2="100%" y2="100%">'
+    +'<stop offset="0%" stop-color="'+color+'" stop-opacity="0.65"/>'
+    +'<stop offset="100%" stop-color="'+color+'" stop-opacity="0.18"/>'
+    +'</linearGradient></defs>'
+    +'<rect width="180" height="180" fill="url(#av)"/>'
+    +'<text x="90" y="108" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif" font-size="64" font-weight="500">'+letter+'</text>'
+    +'</svg>';
+}
+
+function smallAvatarSVG(color,letter){
+  return '<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">'
+    +'<defs><linearGradient id="sa" x1="0%" y1="0%" x2="100%" y2="100%">'
+    +'<stop offset="0%" stop-color="'+color+'" stop-opacity="0.6"/>'
+    +'<stop offset="100%" stop-color="'+color+'" stop-opacity="0.15"/>'
+    +'</linearGradient></defs>'
+    +'<rect width="72" height="72" fill="url(#sa)"/>'
+    +'<text x="36" y="44" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif" font-size="28" font-weight="500">'+letter+'</text>'
+    +'</svg>';
+}
+
+function posterSVG(color){
+  return '<svg width="300" height="450" viewBox="0 0 300 450" preserveAspectRatio="xMidYMid slice">'
+    +'<defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%">'
+    +'<stop offset="0%" stop-color="'+color+'" stop-opacity="0.9"/>'
+    +'<stop offset="45%" stop-color="'+color+'" stop-opacity="0.3"/>'
+    +'<stop offset="100%" stop-color="#000" stop-opacity="0.85"/>'
+    +'</linearGradient></defs>'
+    +'<rect width="300" height="450" fill="url(#pg)"/>'
+    +'<rect x="52" y="72" width="196" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>'
+    +'<rect x="52" y="84" width="128" height="3" rx="1.5" fill="rgba(255,255,255,0.06)"/>'
+    +'<rect x="72" y="208" width="156" height="20" rx="4" fill="rgba(255,255,255,0.08)"/>'
+    +'<rect x="86" y="238" width="128" height="8" rx="2" fill="rgba(255,255,255,0.05)"/>'
+    +'</svg>';
+}
+
+/* Build helpers */
+function buildFilmCard(f){
+  return '<div class="poster-card" onclick="navigate(\'detail.html\')">'
+    +'<div class="poster-img">'
+    +'<div class="poster-art">'+posterSVG(f.color)+'</div>'
+    +'<span class="poster-rating"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'+f.rating+'</span>'
+    +'</div>'
+    +'<div class="poster-info">'
+    +'<div class="poster-title">'+f.title+'</div>'
+    +'<div class="poster-sub"><span>'+f.year+'</span></div>'
+    +'<div class="poster-role">'+f.role+'</div>'
+    +'</div></div>';
+}
+
+function buildAward(a){
+  return '<div class="award-item">'
+    +'<span class="award-year">'+a.year+'</span>'
+    +'<div><div class="award-title">'+a.title+'</div><div class="award-detail">'+a.detail+'</div></div>'
+    +'</div>';
+}
+
+function buildPeopleCard(p){
+  return '<div class="people-card" onclick="navigate(\'cast.html\')">'
+    +'<div class="people-avatar"><div class="people-avatar-inner">'+smallAvatarSVG(p.color,p.name.charAt(0))+'</div></div>'
+    +'<div class="people-name">'+p.name+'</div>'
+    +'<div class="people-relation">'+p.relation+'</div>'
+    +'</div>';
+}
+
+/* Init */
+document.getElementById('castAvatar').innerHTML=avatarSVG('#1e3a6b','查');
+document.getElementById('filmographyGrid').innerHTML=filmography.map(buildFilmCard).join('');
+document.getElementById('awardsList').innerHTML=awards.map(buildAward).join('');
+document.getElementById('peopleRow').innerHTML=relatedPeople.map(buildPeopleCard).join('');
+
+/* Shared */
+function getTheme(){return document.documentElement.getAttribute('data-theme')}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('yingku-theme',t);
+  var sun='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  var moon='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  document.getElementById('themeIcon').innerHTML=t==='dark'?sun:moon;
+}
+function toggleTheme(){applyTheme(getTheme()==='dark'?'light':'dark')}
+function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
+document.getElementById('mobileMenu').addEventListener('click',function(e){if(e.target.tagName==='A')document.getElementById('mobileMenu').classList.remove('open')});
+function navigate(url){location.href=url}
+applyTheme(getTheme());
+</script>
+
+</body>
+</html>

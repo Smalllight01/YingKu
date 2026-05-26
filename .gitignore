@@ -1,0 +1,73 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+.next/
+**/.next/
+*.tsbuildinfo
+*.local
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Runtime data
+data/
+backend/data/
+backend/posters/
+backend/hls_cache/
+backend/jf_subtitle_cache/
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Imported/reference trees and legacy generated assets
+jellyfin-master/
+jellyfin-web-master/
+dist_old/
+模板/posters/
+模板/posters/
+
+# Editor directories and files
+.claude/
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local Codex helper scripts
+fix-codex-reconnecting.ps1
+repair-codex-cli-proxy.ps1
+start-codex-with-clash-proxy.ps1
+
+# Local backend scratch files
+backend/test_detail.py
+backend/test_parse.py
+backend/test_subs.vtt

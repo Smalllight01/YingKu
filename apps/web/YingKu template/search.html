@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>搜索 — 影库</title>
+<script>
+(function(){
+  var t=localStorage.getItem('yingku-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<style>
+/* === Tokens === */
+:root {
+  --bg: #ffffff; --surface: #f5f5f7; --surface-warm: #fbfbfd;
+  --fg: #1d1d1f; --fg-2: #424245; --muted: #6e6e73; --meta: #86868b;
+  --border: #d2d2d7; --border-soft: #e8e8ed;
+  --accent: #0071e3; --accent-on: #ffffff; --accent-hover: #0077ed; --accent-active: #0066cc;
+  --success: #16a34a; --warn: #eab308; --danger: #dc2626;
+  --font-display: "SF Pro Display","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-body: "SF Pro Text","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text-xs:12px; --text-sm:14px; --text-base:17px; --text-lg:21px;
+  --text-xl:28px; --text-2xl:40px; --text-3xl:56px;
+  --leading-body:1.47; --leading-tight:1.05; --tracking-display:-0.015em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:18px; --radius-pill:980px;
+  --elev-flat:none; --elev-ring:0 0 0 1px var(--border);
+  --elev-raised:0 12px 32px rgba(0,0,0,0.08);
+  --focus-ring:0 0 0 4px color-mix(in oklab,var(--accent),transparent 65%);
+  --motion-fast:150ms; --motion-base:220ms;
+  --ease-standard:cubic-bezier(0.28,0,0.22,1);
+  --container-max:1200px;
+}
+[data-theme="dark"] {
+  --bg:#030303; --surface:#080808; --surface-warm:#0a0a0a;
+  --fg:#f5f5f7; --fg-2:#a1a1a6; --muted:#86868b; --meta:#6e6e73;
+  --border:#2a2a2d; --border-soft:#1f1f21;
+  --elev-raised:0 12px 32px rgba(0,0,0,0.45);
+}
+
+/* === Reset === */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adapt:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-body);font-weight:400;letter-spacing:-0.022em;-webkit-font-smoothing:antialiased;transition:background var(--motion-base) var(--ease-standard),color var(--motion-base) var(--ease-standard)}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+p{text-wrap:pretty;margin:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* === Nav === */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in oklab,var(--bg),transparent 18%);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border-soft)}
+.nav-inner{max-width:var(--container-max);margin-inline:auto;padding-inline:var(--space-6);height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
+.nav-brand{font-family:var(--font-display);font-size:var(--text-base);font-weight:500;letter-spacing:-0.011em;flex-shrink:0}
+.nav-brand-sub{font-weight:400;color:var(--muted);font-size:var(--text-sm);margin-left:2px}
+.nav-links{display:flex;gap:var(--space-6);list-style:none;padding:0;margin:0}
+.nav-links a{font-size:var(--text-sm);font-weight:400;color:var(--fg);opacity:0.8;letter-spacing:-0.016em;transition:opacity var(--motion-fast) var(--ease-standard)}
+.nav-links a:hover,.nav-links a.active{opacity:1}
+.nav-links a.active{font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:var(--space-1)}
+.nav-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--fg);opacity:0.75;transition:all var(--motion-fast) var(--ease-standard)}
+.nav-btn:hover{background:var(--surface);opacity:1}
+.nav-btn svg{width:18px;height:18px}
+.nav-hamburger{display:none}
+.mobile-menu{display:none;position:fixed;inset:0;top:44px;z-index:29;background:var(--bg);padding:var(--space-6);flex-direction:column;gap:var(--space-1)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:var(--space-3) var(--space-4);font-size:var(--text-base);font-weight:400;color:var(--fg);border-radius:var(--radius-md);transition:background var(--motion-fast) var(--ease-standard);letter-spacing:-0.016em}
+.mobile-menu a:hover,.mobile-menu a.active{background:var(--surface)}
+.mobile-menu a.active{font-weight:500}
+
+/* === Section === */
+section{padding-block:80px}
+.container{max-width:var(--container-max);margin-inline:auto;padding-inline:var(--space-6)}
+
+/* === Search input === */
+.search-wrapper{padding-top:var(--space-12);padding-bottom:var(--space-8)}
+.search-bar{display:flex;align-items:center;gap:0;max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);overflow:hidden;transition:all var(--motion-fast) var(--ease-standard)}
+.search-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in oklab,var(--accent),transparent 70%)}
+.search-icon{width:18px;height:18px;margin-left:var(--space-5);flex-shrink:0;color:var(--muted)}
+.search-input{flex:1;padding:14px var(--space-4);border:none;background:none;color:var(--fg);font-family:var(--font-body);font-size:var(--text-base);outline:none;letter-spacing:-0.011em}
+.search-input::placeholder{color:var(--meta)}
+.search-clear{width:28px;height:28px;margin-right:var(--space-3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;transition:opacity var(--motion-fast) var(--ease-standard);cursor:pointer}
+.search-clear.visible{opacity:0.6}
+.search-clear:hover{opacity:1;background:var(--border-soft)}
+.search-clear svg{width:14px;height:14px}
+
+/* === Trending tags (shown when no query) === */
+.tags-section{display:flex;flex-direction:column;align-items:center;gap:var(--space-6);padding-bottom:var(--space-12)}
+.tags-title{font-size:var(--text-sm);color:var(--muted);font-weight:400}
+.tags-row{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center;max-width:600px}
+.tag-pill{display:inline-flex;align-items:center;padding:8px 18px;border-radius:var(--radius-pill);font-size:var(--text-sm);color:var(--fg-2);background:var(--surface);border:1px solid var(--border-soft);cursor:pointer;transition:all var(--motion-fast) var(--ease-standard)}
+.tag-pill:hover{color:var(--fg);border-color:var(--border);transform:translateY(-1px)}
+.tag-pill:active{transform:scale(0.97)}
+
+/* === Genre quick filters (shown when no query) === */
+.quick-filters{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center;padding-bottom:var(--space-12)}
+.qf-pill{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-pill);font-size:var(--text-sm);font-weight:500;color:var(--fg);background:var(--surface);border:1px solid var(--border-soft);cursor:pointer;transition:all var(--motion-fast) var(--ease-standard)}
+.qf-pill:hover{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.qf-pill svg{width:16px;height:16px}
+
+/* === Results === */
+.results-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--space-8);flex-wrap:wrap;gap:var(--space-4)}
+.results-header h2{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:600;letter-spacing:var(--tracking-display)}
+
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--space-6)}
+.poster-card{cursor:pointer;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);border:1px solid var(--border-soft);transition:all var(--motion-base) var(--ease-standard)}
+.poster-card:hover{transform:translateY(-4px);box-shadow:var(--elev-raised);border-color:var(--border)}
+.poster-card.hidden{display:none}
+.poster-img{aspect-ratio:2/3;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.poster-art{width:100%;height:100%;transition:transform var(--motion-base) var(--ease-standard)}
+.poster-card:hover .poster-art{transform:scale(1.04)}
+.poster-rating{position:absolute;top:var(--space-2);left:var(--space-2);display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:20px;background:rgba(0,0,0,0.6);color:var(--warn);font-size:11px;font-weight:600}
+.poster-rating svg{width:10px;height:10px}
+.poster-hover{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,0.45) 0%,transparent 40%);opacity:0;transition:opacity var(--motion-base) var(--ease-standard);display:flex;align-items:flex-end;justify-content:flex-end;padding:var(--space-3)}
+.poster-card:hover .poster-hover{opacity:1}
+.poster-mini-play{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-on)}
+.poster-mini-play svg{width:16px;height:16px;margin-left:1px}
+.poster-info{padding:var(--space-3) var(--space-4)}
+.poster-title{font-size:var(--text-sm);font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-sub{font-size:var(--text-xs);color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:5px}
+.poster-sub-dot{width:3px;height:3px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.empty-state{text-align:center;padding:var(--space-12) 0;color:var(--muted)}
+.empty-state p{font-size:var(--text-base)}
+
+/* === Animations === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{animation:fadeUp 600ms var(--ease-standard) both}
+
+/* === Responsive === */
+@media(max-width:1024px){
+  .poster-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-4)}
+  section{padding-block:60px}
+}
+@media(max-width:834px){
+  .poster-grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:var(--space-4)}
+}
+@media(max-width:640px){
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .container{padding-inline:var(--space-4)}
+  .nav-inner{padding-inline:var(--space-4)}
+  section{padding-block:40px}
+  .search-bar{max-width:100%}
+  .tags-section{padding-bottom:var(--space-8)}
+  .poster-grid{grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+}
+@media(max-width:390px){
+  .poster-grid{grid-template-columns:repeat(2,1fr);gap:var(--space-2)}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">影库<span class="nav-brand-sub">YingKu</span></span>
+    <nav aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="home.html">首页</a></li>
+        <li><a href="library.html">媒体库</a></li>
+        <li><a href="search.html" class="active">搜索</a></li>
+        <li><a href="favorites.html">收藏</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="toggleTheme()" title="切换亮暗主题" aria-label="切换亮暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+      <button class="nav-btn nav-hamburger" onclick="toggleMobileMenu()" title="菜单" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+      <a class="nav-btn" href="profile.html" title="个人中心" aria-label="个人中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="home.html">首页</a>
+  <a href="library.html">媒体库</a>
+  <a href="search.html" class="active">搜索</a>
+  <a href="favorites.html">收藏</a>
+  <a href="profile.html">个人中心</a>
+</div>
+
+<main>
+
+<section class="reveal" data-od-id="search">
+  <div class="container">
+
+    <!-- Search input -->
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索影片、剧集、演员..." autofocus oninput="doSearch()"/>
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Trending tags (no query) -->
+    <div id="tagsArea">
+      <div class="tags-section">
+        <span class="tags-title">热门搜索</span>
+        <div class="tags-row" id="trendingTags"></div>
+      </div>
+      <div class="quick-filters" id="genreQuickFilters"></div>
+    </div>
+
+    <!-- Results (has query) -->
+    <div id="resultsArea" style="display:none">
+      <div class="results-header">
+        <h2 id="resultsTitle"></h2>
+        <span style="font-size:var(--text-sm);color:var(--muted)" id="resultsCount"></span>
+      </div>
+      <div class="poster-grid" id="resultsGrid"></div>
+      <div class="empty-state" id="noResults" style="display:none">
+        <p>没有找到「<strong id="noResultsQuery"></strong>」相关的结果</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<script>
+var palette=[
+  '#1e3a6b','#5c2d6e','#1a4a5c','#6b3a2a','#2a5a3a',
+  '#7a1a2a','#2a4a6b','#5a3a6b','#1a5a4a','#3a1a5a'
+];
+
+var trendingTags=['沙丘','奥本海默','科幻','诺兰','维伦纽瓦','寄生虫','惊悚','2024','纪录片','动作'];
+
+var genreQuickFilters=[
+  {label:'电影',icon:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="20" height="18" rx="2"/><polygon points="10 8 17 12 10 16"/></svg>',query:'电影'},
+  {label:'剧集',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="7 21 7 17"/><polyline points="17 21 17 17"/></svg>',query:'剧集'},
+  {label:'纪录片',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',query:'纪录片'},
+  {label:'科幻',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',query:'科幻'},
+];
+
+var catalog=[
+  {title:'沙丘：第二部分',year:'2024',genre:'科幻 · 冒险',rating:'8.7',color:palette[0]},
+  {title:'奥本海默',year:'2023',genre:'剧情 · 传记',rating:'8.8',color:palette[2]},
+  {title:'盗梦空间',year:'2010',genre:'科幻 · 动作',rating:'9.3',color:palette[6]},
+  {title:'寄生虫',year:'2019',genre:'剧情 · 惊悚',rating:'8.9',color:palette[7]},
+  {title:'星际穿越',year:'2014',genre:'科幻 · 冒险',rating:'9.4',color:palette[8]},
+  {title:'继承之战',year:'2018-2023',genre:'剧情',rating:'9.2',color:palette[1]},
+  {title:'最后生还者',year:'2023',genre:'剧情 · 科幻',rating:'8.9',color:palette[3]},
+  {title:'怪奇物语',year:'2016-2025',genre:'科幻 · 恐怖',rating:'8.7',color:palette[4]},
+  {title:'坠落',year:'2022',genre:'惊悚',rating:'7.4',color:palette[1]},
+  {title:'子弹列车',year:'2022',genre:'动作 · 喜剧',rating:'7.7',color:palette[2]},
+  {title:'菜单',year:'2022',genre:'惊悚 · 喜剧',rating:'7.8',color:palette[5]},
+  {title:'白莲花度假村',year:'2021-2022',genre:'喜剧 · 剧情',rating:'8.2',color:palette[0]},
+  {title:'银翼杀手2049',year:'2017',genre:'科幻 · 惊悚',rating:'8.3',color:palette[9]},
+  {title:'蓝色星球 II',year:'2017',genre:'纪录片',rating:'9.6',color:palette[4]},
+  {title:'我们的星球',year:'2019',genre:'纪录片',rating:'9.3',color:palette[8]},
+  {title:'塔尔',year:'2022',genre:'剧情',rating:'7.7',color:palette[1]},
+];
+
+function posterSVG(color){
+  return '<svg width="300" height="450" viewBox="0 0 300 450" preserveAspectRatio="xMidYMid slice">'
+    +'<defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">'
+    +'<stop offset="0%" stop-color="'+color+'" stop-opacity="0.9"/>'
+    +'<stop offset="45%" stop-color="'+color+'" stop-opacity="0.3"/>'
+    +'<stop offset="100%" stop-color="#000" stop-opacity="0.85"/>'
+    +'</linearGradient></defs>'
+    +'<rect width="300" height="450" fill="url(#sg)"/>'
+    +'<rect x="52" y="72" width="196" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>'
+    +'<rect x="52" y="84" width="128" height="3" rx="1.5" fill="rgba(255,255,255,0.06)"/>'
+    +'<rect x="72" y="208" width="156" height="20" rx="4" fill="rgba(255,255,255,0.08)"/>'
+    +'<rect x="86" y="238" width="128" height="8" rx="2" fill="rgba(255,255,255,0.05)"/>'
+    +'</svg>';
+}
+
+function buildPosterCard(f){
+  return '<div class="poster-card" data-searchable="'+f.title+' '+f.genre+' '+f.year+'" onclick="navigate(\'detail.html\')">'
+    +'<div class="poster-img">'
+    +'<div class="poster-art">'+posterSVG(f.color)+'</div>'
+    +'<span class="poster-rating"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'+f.rating+'</span>'
+    +'<div class="poster-hover"><div class="poster-mini-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 2 21 12 6 22"/></svg></div></div>'
+    +'</div>'
+    +'<div class="poster-info">'
+    +'<div class="poster-title">'+f.title+'</div>'
+    +'<div class="poster-sub"><span>'+f.year+'</span><span class="poster-sub-dot"></span><span>'+f.genre+'</span></div>'
+    +'</div></div>';
+}
+
+function doSearch(){
+  var q=document.getElementById('searchInput').value.trim().toLowerCase();
+  var clear=document.getElementById('searchClear');
+  var tags=document.getElementById('tagsArea');
+  var results=document.getElementById('resultsArea');
+  var noRes=document.getElementById('noResults');
+  var grid=document.getElementById('resultsGrid');
+
+  if(q.length>0){
+    clear.classList.add('visible');
+    tags.style.display='none';
+    results.style.display='block';
+    var filtered=catalog.filter(function(f){
+      return (f.title+f.genre+f.year).toLowerCase().includes(q);
+    });
+    document.getElementById('resultsTitle').textContent='"'+q+'"';
+    document.getElementById('resultsCount').textContent=filtered.length+' 个结果';
+    if(filtered.length===0){noRes.style.display='block';document.getElementById('noResultsQuery').textContent=q;grid.innerHTML=''}else{noRes.style.display='none';grid.innerHTML=filtered.map(buildPosterCard).join('')}
+  }else{
+    clear.classList.remove('visible');
+    tags.style.display='block';
+    results.style.display='none';
+  }
+}
+
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchClear').classList.remove('visible');
+  document.getElementById('tagsArea').style.display='block';
+  document.getElementById('resultsArea').style.display='none';
+  document.getElementById('searchInput').focus();
+}
+
+/* Init tags */
+document.getElementById('trendingTags').innerHTML=trendingTags.map(function(t){
+  return '<button class="tag-pill" onclick="searchTag(\''+t+'\')">'+t+'</button>';
+}).join('');
+document.getElementById('genreQuickFilters').innerHTML=genreQuickFilters.map(function(g){
+  return '<button class="qf-pill" onclick="searchTag(\''+g.query+'\')">'+g.icon+' '+g.label+'</button>';
+}).join('');
+
+function searchTag(t){
+  document.getElementById('searchInput').value=t;
+  doSearch();
+}
+
+/* Shared */
+function getTheme(){return document.documentElement.getAttribute('data-theme')}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('yingku-theme',t);
+  var sun='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  var moon='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  document.getElementById('themeIcon').innerHTML=t==='dark'?sun:moon;
+}
+function toggleTheme(){applyTheme(getTheme()==='dark'?'light':'dark')}
+function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
+document.getElementById('mobileMenu').addEventListener('click',function(e){if(e.target.tagName==='A')document.getElementById('mobileMenu').classList.remove('open')});
+function navigate(url){location.href=url}
+applyTheme(getTheme());
+</script>
+
+</body>
+</html>

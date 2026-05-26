@@ -1,0 +1,51 @@
+﻿# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.eggs
+
+# Virtual env
+venv
+.venv
+env
+
+# IDE
+.vscode
+.idea
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+
+# Git
+.git
+
+# Test
+.pytest_cache
+test_*.py
+*_test.py
+.coverage
+htmlcov
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+logs/
+
+# HLS / cache
+hls_cache/
+jf_subtitle_cache/
+
+# Docker
+Dockerfile
+.dockerignore

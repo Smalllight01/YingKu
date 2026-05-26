@@ -1,0 +1,69 @@
+services:
+  web:
+    build:
+      context: ./apps/web
+    container_name: yingku-web
+    environment:
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: yingku-backend
+    environment:
+      - ENVIRONMENT=production
+      # IMPORTANT: Generate a secure key with:
+      #   python -c "import secrets; print(secrets.token_urlsafe(32))"
+      # The server will refuse to start in production without a proper key.
+      - SECRET_KEY=
+      # IMPORTANT: Set a strong admin password before first run!
+      - DEFAULT_ADMIN_USERNAME=admin
+      - DEFAULT_ADMIN_PASSWORD=change-this-admin-password
+      - DATABASE_URL=postgresql+asyncpg://zhaoyun:zhaoyun56@192.168.1.100:5433/yingku
+      - STREAM_TOKEN_EXPIRE_MINUTES=10
+      - CORS_ORIGINS=http://localhost,http://localhost:3000,http://localhost:8000
+      - WEBDAV_VERIFY_SSL=true
+      - WEBDAV_LIST_TIMEOUT_SECONDS=30
+      - WEBDAV_LIST_RETRIES=2
+      - WEBDAV_SCAN_CONCURRENCY=6
+      - HW_ACCEL=vaapi
+      - HW_ACCEL_DEVICE=/dev/dri/renderD128
+      - LIBVA_DRIVER_NAME=radeonsi
+      - TRANSCODE_PRESET=ultrafast
+      - TRANSCODE_CRF=23
+      - TRANSCODE_MAXRATE=6M
+      - TRANSCODE_BUFSIZE=12M
+      - TRANSCODE_AUDIO_BITRATE=192k
+      - MAX_TRANSCODE_SESSIONS=2
+      - TRANSCODE_WORKERS=4
+      - FFMPEG_THREADS=0
+      - VAAPI_QP=23
+      - SCRAPE_CONCURRENCY=4
+      - TMDB_HTTP_CONCURRENCY=6
+      - FFPROBE_CONCURRENCY=4
+      # Get your API key at https://www.themoviedb.org/settings/api
+      - TMDB_API_KEY=
+    volumes:
+      - ./data:/app/data
+      - /path/to/your/media:/media:ro
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - render
+    restart: unless-stopped
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: yingku-proxy
+    ports:
+      - "8000:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - backend
+    restart: unless-stopped

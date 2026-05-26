@@ -1,0 +1,43 @@
+﻿# Dependencies
+node_modules
+
+# Build output
+.next
+out
+dist
+
+# Cache
+.turbo
+.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Git
+.git
+.gitignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test
+coverage
+.nyc_output
+
+# Docker
+Dockerfile
+.dockerignore

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>个人中心 — 影库</title>
+<script>
+(function(){
+  var t=localStorage.getItem('yingku-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<style>
+/* === Tokens === */
+:root {
+  --bg: #ffffff; --surface: #f5f5f7; --surface-warm: #fbfbfd;
+  --fg: #1d1d1f; --fg-2: #424245; --muted: #6e6e73; --meta: #86868b;
+  --border: #d2d2d7; --border-soft: #e8e8ed;
+  --accent: #0071e3; --accent-on: #ffffff; --accent-hover: #0077ed; --accent-active: #0066cc;
+  --success: #16a34a; --warn: #eab308; --danger: #dc2626;
+  --font-display: "SF Pro Display","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-body: "SF Pro Text","SF Pro Icons","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-mono: "SF Mono",ui-monospace,Menlo,monospace;
+  --text-xs:12px; --text-sm:14px; --text-base:17px; --text-lg:21px;
+  --text-xl:28px; --text-2xl:40px; --text-3xl:56px;
+  --leading-body:1.47; --leading-tight:1.05; --tracking-display:-0.015em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:18px; --radius-pill:980px;
+  --elev-flat:none; --elev-ring:0 0 0 1px var(--border);
+  --elev-raised:0 12px 32px rgba(0,0,0,0.08);
+  --focus-ring:0 0 0 4px color-mix(in oklab,var(--accent),transparent 65%);
+  --motion-fast:150ms; --motion-base:220ms;
+  --ease-standard:cubic-bezier(0.28,0,0.22,1);
+  --container-max:1200px;
+}
+[data-theme="dark"] {
+  --bg:#030303; --surface:#080808; --surface-warm:#0a0a0a;
+  --fg:#f5f5f7; --fg-2:#a1a1a6; --muted:#86868b; --meta:#6e6e73;
+  --border:#2a2a2d; --border-soft:#1f1f21;
+  --elev-raised:0 12px 32px rgba(0,0,0,0.45);
+}
+
+/* === Reset === */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adapt:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-body);font-weight:400;letter-spacing:-0.022em;-webkit-font-smoothing:antialiased;transition:background var(--motion-base) var(--ease-standard),color var(--motion-base) var(--ease-standard)}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+p{text-wrap:pretty;margin:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* === Nav === */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in oklab,var(--bg),transparent 18%);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border-soft)}
+.nav-inner{max-width:var(--container-max);margin-inline:auto;padding-inline:var(--space-6);height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
+.nav-brand{font-family:var(--font-display);font-size:var(--text-base);font-weight:500;letter-spacing:-0.011em;flex-shrink:0}
+.nav-brand-sub{font-weight:400;color:var(--muted);font-size:var(--text-sm);margin-left:2px}
+.nav-links{display:flex;gap:var(--space-6);list-style:none;padding:0;margin:0}
+.nav-links a{font-size:var(--text-sm);font-weight:400;color:var(--fg);opacity:0.8;letter-spacing:-0.016em;transition:opacity var(--motion-fast) var(--ease-standard)}
+.nav-links a:hover,.nav-links a.active{opacity:1}
+.nav-links a.active{font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:var(--space-1)}
+.nav-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--fg);opacity:0.75;transition:all var(--motion-fast) var(--ease-standard)}
+.nav-btn:hover{background:var(--surface);opacity:1}
+.nav-btn svg{width:18px;height:18px}
+.nav-hamburger{display:none}
+.mobile-menu{display:none;position:fixed;inset:0;top:44px;z-index:29;background:var(--bg);padding:var(--space-6);flex-direction:column;gap:var(--space-1)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{display:block;padding:var(--space-3) var(--space-4);font-size:var(--text-base);font-weight:400;color:var(--fg);border-radius:var(--radius-md);transition:background var(--motion-fast) var(--ease-standard);letter-spacing:-0.016em}
+.mobile-menu a:hover,.mobile-menu a.active{background:var(--surface)}
+.mobile-menu a.active{font-weight:500}
+
+/* === Section === */
+section{padding-block:80px}
+.container{max-width:960px;margin-inline:auto;padding-inline:var(--space-6)}
+
+/* === Profile header === */
+.profile-header{display:flex;align-items:center;gap:var(--space-6);margin-bottom:var(--space-12)}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),color-mix(in oklab,var(--accent),#000 30%));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:28px;font-weight:600;color:#fff;flex-shrink:0}
+.profile-name{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:600;letter-spacing:var(--tracking-display)}
+.profile-email{font-size:var(--text-base);color:var(--muted);margin-top:4px}
+.profile-stats{display:flex;gap:var(--space-6);margin-top:var(--space-3)}
+.profile-stat{text-align:center}
+.profile-stat-val{font-family:var(--font-mono);font-size:var(--text-lg);font-weight:600;color:var(--fg)}
+.profile-stat-label{font-size:var(--text-xs);color:var(--muted);margin-top:2px}
+
+/* === Settings card === */
+.settings-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:var(--space-6)}
+.settings-card-header{padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--border-soft);font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;letter-spacing:-0.011em}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:var(--space-4) var(--space-6);border-bottom:1px solid var(--border-soft);transition:background var(--motion-fast) var(--ease-standard)}
+.settings-row:last-child{border-bottom:none}
+.settings-row:hover{background:var(--surface-warm)}
+.settings-row-left{display:flex;flex-direction:column;gap:2px}
+.settings-row-label{font-size:var(--text-base);font-weight:400;letter-spacing:-0.011em}
+.settings-row-desc{font-size:var(--text-xs);color:var(--muted)}
+.settings-row-right{display:flex;align-items:center;gap:var(--space-3)}
+
+/* === Toggle switch === */
+.toggle{position:relative;width:48px;height:28px;border-radius:14px;background:var(--border);cursor:pointer;transition:background var(--motion-fast) var(--ease-standard);border:none;padding:0}
+.toggle.active{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--motion-fast) var(--ease-standard);box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle.active::after{transform:translateX(20px)}
+
+/* === Select === */
+.settings-select{font-size:var(--text-sm);color:var(--fg);background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:8px 12px;font-family:var(--font-body);cursor:pointer;outline:none;min-width:120px}
+.settings-select:focus{border-color:var(--accent)}
+
+/* === Danger zone === */
+.settings-card.danger{border-color:rgba(220,38,38,0.2)}
+.danger-btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:8px 16px;border-radius:var(--radius-pill);font-size:var(--text-sm);background:transparent;color:var(--danger);box-shadow:0 0 0 1px var(--danger);cursor:pointer;transition:all var(--motion-fast) var(--ease-standard)}
+.danger-btn:hover{background:var(--danger);color:#fff}
+
+/* === Sign out === */
+.signout-btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:8px 16px;border-radius:var(--radius-pill);font-size:var(--text-sm);color:var(--muted);cursor:pointer;transition:all var(--motion-fast) var(--ease-standard)}
+.signout-btn:hover{color:var(--fg);background:var(--surface)}
+
+/* === Animations === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{animation:fadeUp 600ms var(--ease-standard) both}
+
+/* === Responsive === */
+@media(max-width:640px){
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .container{padding-inline:var(--space-4)}
+  .nav-inner{padding-inline:var(--space-4)}
+  section{padding-block:40px}
+  .profile-header{flex-direction:column;text-align:center;gap:var(--space-4)}
+  .profile-stats{justify-content:center}
+  .settings-row{flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+  .settings-row-right{align-self:flex-end}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">影库<span class="nav-brand-sub">YingKu</span></span>
+    <nav aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="home.html">首页</a></li>
+        <li><a href="library.html">媒体库</a></li>
+        <li><a href="search.html">搜索</a></li>
+        <li><a href="favorites.html">收藏</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="toggleTheme()" title="切换亮暗主题" aria-label="切换亮暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+      <button class="nav-btn nav-hamburger" onclick="toggleMobileMenu()" title="菜单" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+      <a class="nav-btn" href="profile.html" title="个人中心" aria-label="个人中心" style="opacity:1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="home.html">首页</a>
+  <a href="library.html">媒体库</a>
+  <a href="search.html">搜索</a>
+  <a href="favorites.html">收藏</a>
+  <a href="profile.html" class="active">个人中心</a>
+</div>
+
+<main>
+
+<section class="reveal" data-od-id="profile">
+
+  <div class="container">
+
+    <!-- Profile header -->
+    <div class="profile-header">
+      <div class="avatar">A</div>
+      <div>
+        <div class="profile-name">Alex Chen</div>
+        <div class="profile-email">alex.chen@yingku.app</div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <div class="profile-stat-val">47</div>
+            <div class="profile-stat-label">已看</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-val">12</div>
+            <div class="profile-stat-label">收藏</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-val">3</div>
+            <div class="profile-stat-label">列表</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="settings-card">
+      <div class="settings-card-header">外观</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">深色模式</span>
+          <span class="settings-row-desc">切换亮色和暗色主题</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="toggle active" id="themeToggle" onclick="toggleThemeFromProfile()"></button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">海报动画</span>
+          <span class="settings-row-desc">浏览时海报悬停效果</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="toggle active" id="animToggle" onclick="this.classList.toggle('active')"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playback -->
+    <div class="settings-card">
+      <div class="settings-card-header">播放设置</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">默认画质</span>
+          <span class="settings-row-desc">自动根据网络选择最佳画质</span>
+        </div>
+        <div class="settings-row-right">
+          <select class="settings-select" id="defaultQuality">
+            <option value="auto">自动</option>
+            <option value="4k">4K</option>
+            <option value="1080p" selected>1080p</option>
+            <option value="720p">720p</option>
+            <option value="480p">480p</option>
+          </select>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">默认字幕</span>
+        </div>
+        <div class="settings-row-right">
+          <select class="settings-select" id="defaultSubtitle">
+            <option value="off">关闭</option>
+            <option value="zh" selected>中文</option>
+            <option value="en">English</option>
+            <option value="zh-en">中英双语</option>
+          </select>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">自动播放下一集</span>
+          <span class="settings-row-desc">剧集结束时自动续播</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="toggle active" onclick="this.classList.toggle('active')"></button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">跳过片头</span>
+          <span class="settings-row-desc">自动跳过剧集片头</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="toggle active" onclick="this.classList.toggle('active')"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="settings-card danger">
+      <div class="settings-card-header">数据管理</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">清除观看历史</span>
+          <span class="settings-row-desc">清除所有已观看记录和进度</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="danger-btn" onclick="alert('历史已清除')">清除</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-row-label">清除所有本地数据</span>
+          <span class="settings-row-desc">包括收藏、设置和观看进度</span>
+        </div>
+        <div class="settings-row-right">
+          <button class="danger-btn" onclick="if(confirm('确认清除所有本地数据？')){localStorage.clear();location.reload()}">清除全部</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign out -->
+    <div style="text-align:center;padding-top:var(--space-4)">
+      <button class="signout-btn" onclick="navigate('home.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        退出登录
+      </button>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<script>
+function getTheme(){return document.documentElement.getAttribute('data-theme')}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('yingku-theme',t);
+  var sun='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  var moon='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  document.getElementById('themeIcon').innerHTML=t==='dark'?sun:moon;
+  document.getElementById('themeToggle').classList.toggle('active',t==='dark');
+}
+function toggleTheme(){applyTheme(getTheme()==='dark'?'light':'dark')}
+function toggleThemeFromProfile(){toggleTheme()}
+function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
+document.getElementById('mobileMenu').addEventListener('click',function(e){if(e.target.tagName==='A')document.getElementById('mobileMenu').classList.remove('open')});
+function navigate(url){location.href=url}
+applyTheme(getTheme());
+</script>
+
+</body>
+</html>
